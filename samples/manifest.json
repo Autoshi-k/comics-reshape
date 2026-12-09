@@ -1,0 +1,210 @@
+{
+  "pages": [
+    {
+      "file": "page_01_grid_2x2.png",
+      "description": "Four equal panels in a 2x2 grid.",
+      "leftToRight": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 615,
+          "y": 40,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 40,
+          "y": 615,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 615,
+          "y": 615,
+          "width": 545,
+          "height": 545
+        }
+      ],
+      "rightToLeft": [
+        {
+          "x": 615,
+          "y": 40,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 40,
+          "y": 40,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 615,
+          "y": 615,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 40,
+          "y": 615,
+          "width": 545,
+          "height": 545
+        }
+      ],
+      "knownIssues": {}
+    },
+    {
+      "file": "page_02_tall_left.png",
+      "description": "A tall panel on the left spanning two stacked panels on the right.",
+      "leftToRight": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 545,
+          "height": 1120
+        },
+        {
+          "x": 615,
+          "y": 40,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 615,
+          "y": 615,
+          "width": 545,
+          "height": 545
+        }
+      ],
+      "rightToLeft": [
+        {
+          "x": 615,
+          "y": 40,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 615,
+          "y": 615,
+          "width": 545,
+          "height": 545
+        },
+        {
+          "x": 40,
+          "y": 40,
+          "width": 545,
+          "height": 1120
+        }
+      ],
+      "knownIssues": {
+        "rightToLeft": "https://github.com/Autoshi-k/comics-reshape/issues/6"
+      }
+    },
+    {
+      "file": "page_03_three_tiers.png",
+      "description": "Three tiers: one wide panel, then two panels, then three panels.",
+      "leftToRight": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 1120,
+          "height": 353
+        },
+        {
+          "x": 40,
+          "y": 423,
+          "width": 545,
+          "height": 353
+        },
+        {
+          "x": 615,
+          "y": 423,
+          "width": 545,
+          "height": 353
+        },
+        {
+          "x": 40,
+          "y": 806,
+          "width": 353,
+          "height": 353
+        },
+        {
+          "x": 423,
+          "y": 806,
+          "width": 353,
+          "height": 353
+        },
+        {
+          "x": 806,
+          "y": 806,
+          "width": 353,
+          "height": 353
+        }
+      ],
+      "rightToLeft": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 1120,
+          "height": 353
+        },
+        {
+          "x": 615,
+          "y": 423,
+          "width": 545,
+          "height": 353
+        },
+        {
+          "x": 40,
+          "y": 423,
+          "width": 545,
+          "height": 353
+        },
+        {
+          "x": 806,
+          "y": 806,
+          "width": 353,
+          "height": 353
+        },
+        {
+          "x": 423,
+          "y": 806,
+          "width": 353,
+          "height": 353
+        },
+        {
+          "x": 40,
+          "y": 806,
+          "width": 353,
+          "height": 353
+        }
+      ],
+      "knownIssues": {}
+    },
+    {
+      "file": "page_04_splash.png",
+      "description": "A single full-page splash panel.",
+      "leftToRight": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 1120,
+          "height": 1080
+        }
+      ],
+      "rightToLeft": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 1120,
+          "height": 1080
+        }
+      ],
+      "knownIssues": {}
+    }
+  ]
+}
