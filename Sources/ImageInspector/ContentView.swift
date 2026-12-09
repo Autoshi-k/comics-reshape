@@ -4,8 +4,13 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @EnvironmentObject var store: HeaderFooterStore
     @State private var model: ImageModel?
+    /// Processor output at full resolution, before any platform preset is applied.
+    @State private var rawComics: NSImage?
+    @State private var rawPanels: [NSImage] = []
+    /// What is previewed and saved: the raw output fitted to the selected platform preset.
     @State private var outputImage: NSImage?
     @State private var panelImages: [NSImage] = []
+    @AppStorage("platformPresetID") private var presetID: String = PlatformPreset.original.id
     @State private var isProcessing = false
     @State private var isDragOver = false
 
@@ -25,6 +30,9 @@ struct ContentView: View {
         .onChange(of: store.layoutVersion) {
             if let m = model { runProcessor(on: m) }
         }
+        .onChange(of: presetID) {
+            applyPreset()
+        }
     }
 
     // MARK: - Column A: input + header/footer settings
@@ -32,6 +40,8 @@ struct ContentView: View {
     private var columnA: some View {
         VStack(spacing: 0) {
             headerFooterSection
+            Divider()
+            presetSection
             Divider()
             if let model {
                 inputImageSection(model: model)
@@ -50,7 +60,7 @@ struct ContentView: View {
             if isProcessing {
                 VStack(spacing: 8) {
                     ProgressView()
-                    Text("Detecting squares…")
+                    Text(rawComics == nil ? "Detecting squares…" : "Fitting to platform…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -149,6 +159,28 @@ struct ContentView: View {
         .padding(.vertical, 8)
     }
 
+    // MARK: - Platform preset section (column A)
+
+    private var selectedPreset: PlatformPreset { PlatformPreset.preset(withID: presetID) }
+
+    private var presetSection: some View {
+        HStack(spacing: 10) {
+            Text("Platform")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(width: 60, alignment: .leading)
+            Picker("Platform", selection: $presetID) {
+                ForEach(PlatformPreset.all) { preset in
+                    Text("\(preset.name)  (\(preset.sizeLabel))").tag(preset.id)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
     // MARK: - Input image section (column A, when image is loaded)
 
     private func inputImageSection(model: ImageModel) -> some View {
@@ -168,6 +200,8 @@ struct ContentView: View {
 
                     Button {
                         self.model = nil
+                        self.rawComics = nil
+                        self.rawPanels = []
                         self.outputImage = nil
                         self.panelImages = []
                     } label: {
@@ -302,6 +336,7 @@ struct ContentView: View {
         let hasAlpha = cg.alphaInfo != .none && cg.alphaInfo != .noneSkipFirst && cg.alphaInfo != .noneSkipLast
         return [
             ("Filename",      panelImages.isEmpty ? "comics.png" : "comics.png + \(panelImages.count) panels (1–\(panelImages.count))"),
+            ("Platform",      "\(selectedPreset.name) (\(selectedPreset.sizeLabel))"),
             ("Format",        "PNG"),
             ("File Size",     "—"),
             ("Dimensions",    "\(cg.width) × \(cg.height) px"),
@@ -315,6 +350,7 @@ struct ContentView: View {
     // MARK: - Download
 
     /// Asks for a folder, then writes "comics" (the stacked output) plus each panel as "1", "2", … in reading order.
+    /// Every file is already fitted to the selected platform preset (see `applyPreset`).
     private func saveOutput(as format: SaveFormat) {
         guard let img = outputImage else { return }
         let panel = NSOpenPanel()
@@ -388,15 +424,44 @@ struct ContentView: View {
 
     private func runProcessor(on m: ImageModel) {
         isProcessing = true
+        rawComics = nil
+        rawPanels = []
         outputImage = nil
         panelImages = []
         let header = store.headerImage
         let footer = store.footerImage
+        let preset = selectedPreset
         DispatchQueue.global(qos: .userInitiated).async {
             let result = processImage(m.nsImage, header: header, footer: footer)
+            let fitted = (renderForPreset(result.comics, preset: preset), result.panels.map { renderForPreset($0, preset: preset) })
             DispatchQueue.main.async {
-                outputImage = result.comics
-                panelImages = result.panels
+                rawComics = result.comics
+                rawPanels = result.panels
+                // Only show this result if the preset didn't change while we were working.
+                if preset.id == presetID {
+                    outputImage = fitted.0
+                    panelImages = fitted.1
+                    isProcessing = false
+                } else {
+                    applyPreset()
+                }
+            }
+        }
+    }
+
+    /// Re-fits the already-processed output to the selected preset. Panel detection is not re-run.
+    private func applyPreset() {
+        guard let comics = rawComics else { return }
+        let panels = rawPanels
+        let preset = selectedPreset
+        isProcessing = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fittedComics = renderForPreset(comics, preset: preset)
+            let fittedPanels = panels.map { renderForPreset($0, preset: preset) }
+            DispatchQueue.main.async {
+                guard preset.id == presetID, rawComics === comics else { return }   // superseded
+                outputImage = fittedComics
+                panelImages = fittedPanels
                 isProcessing = false
             }
         }

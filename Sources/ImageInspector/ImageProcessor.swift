@@ -197,3 +197,74 @@ private func scaledToWidth(_ image: NSImage, width: Int) -> CGImage? {
     ctx.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: newHeight))
     return ctx.makeImage()
 }
+
+// MARK: - Platform presets
+
+/// Fits `image` onto the canvas described by `preset`, for export.
+///
+/// The artwork is scaled uniformly so it fits inside the canvas minus the preset's padding,
+/// then centred; any leftover space is filled with the preset's background (letterboxing).
+/// Nothing is ever cropped. A dimension the preset leaves as `nil` follows the content, so a
+/// width-only preset (e.g. a Webtoon strip) gives a fixed-width image of whatever height it needs.
+/// The passthrough ("Original") preset returns the image unchanged.
+public func renderForPreset(_ image: NSImage, preset: PlatformPreset) -> NSImage {
+    guard !preset.isPassthrough,
+          let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+          cg.width > 0, cg.height > 0
+    else { return image }
+
+    let layout = presetLayout(sourceWidth: cg.width, sourceHeight: cg.height, preset: preset)
+
+    guard let ctx = CGContext(
+        data: nil,
+        width: layout.canvasWidth, height: layout.canvasHeight,
+        bitsPerComponent: 8, bytesPerRow: layout.canvasWidth * 4,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ) else { return image }
+
+    ctx.setFillColor(preset.background.cgColor)
+    ctx.fill(CGRect(x: 0, y: 0, width: layout.canvasWidth, height: layout.canvasHeight))
+    ctx.interpolationQuality = .high
+    ctx.draw(cg, in: layout.artRect)
+
+    guard let result = ctx.makeImage() else { return image }
+    return NSImage(cgImage: result, size: NSSize(width: result.width, height: result.height))
+}
+
+/// Canvas size and where the artwork goes on it. Pure geometry, kept separate so it is easy to test.
+struct PresetLayout: Equatable {
+    let canvasWidth: Int
+    let canvasHeight: Int
+    let artRect: CGRect
+}
+
+func presetLayout(sourceWidth: Int, sourceHeight: Int, preset: PlatformPreset) -> PresetLayout {
+    let srcW = CGFloat(sourceWidth), srcH = CGFloat(sourceHeight)
+    let pad  = CGFloat(max(0, preset.padding))
+
+    // Room available for the artwork along each fixed side; nil = unconstrained.
+    let availW = preset.width.map  { max(1, CGFloat($0) - 2 * pad) }
+    let availH = preset.height.map { max(1, CGFloat($0) - 2 * pad) }
+
+    let scale: CGFloat
+    switch (availW, availH) {
+    case let (w?, h?):   scale = min(w / srcW, h / srcH)
+    case let (w?, nil):  scale = w / srcW
+    case let (nil, h?):  scale = h / srcH
+    case (nil, nil):     scale = 1
+    }
+
+    let artW = max(1, (srcW * scale).rounded())
+    let artH = max(1, (srcH * scale).rounded())
+    let canvasW = preset.width  ?? Int(artW + 2 * pad)
+    let canvasH = preset.height ?? Int(artH + 2 * pad)
+
+    let x = ((CGFloat(canvasW) - artW) / 2).rounded(.down)
+    let y = ((CGFloat(canvasH) - artH) / 2).rounded(.down)
+    return PresetLayout(
+        canvasWidth: canvasW,
+        canvasHeight: canvasH,
+        artRect: CGRect(x: x, y: y, width: artW, height: artH)
+    )
+}

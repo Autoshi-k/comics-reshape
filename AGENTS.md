@@ -23,25 +23,34 @@ The goal is that one source comic can be exported cleanly for many targets (mobi
 
 ### Repository map
 
-<!-- TODO (human): fill in with the real structure. Agents should keep this section accurate when they change the layout. -->
+macOS SwiftUI app, built with Swift Package Manager (macOS 14+). Agents should keep this section accurate when they change the layout.
 
 ```
-/src          # application code
-/tests        # tests
-/docs         # documentation
-/samples      # sample comic pages used for testing
+Package.swift                         # SwiftPM manifest (executable target + test target)
+Sources/ImageInspector/
+  ImageInspectorApp.swift             # app entry point
+  ContentView.swift                   # three-column UI, platform picker, Save flow
+  ImageProcessor.swift                # panel detection, stacking, and renderForPreset (export fitting)
+  PlatformPreset.swift                # platform presets as data (PlatformPreset.all)
+  HeaderFooterStore.swift             # persisted header/footer images
+  ImageModel.swift, ImagePanel.swift, Extensions.swift
+Tests/ImageInspectorTests/            # XCTest unit tests
+scripts/build-app.sh                  # builds a shareable "Comics Reshape.app" + zip in dist/
+assets/                               # app icon source
 ```
 
 ### Build, run, test
 
-<!-- TODO (human): replace with the real commands. -->
+```
+swift build                 # build
+swift run                   # run the app
+swift test                  # run unit tests
+./scripts/build-app.sh      # package the .app (macOS only)
+```
 
-```
-# install
-# run
-# test
-# lint
-```
+### Platform presets
+
+Presets live in `Sources/ImageInspector/PlatformPreset.swift`. Each one is a data entry with a stable `id`, a display `name`, canvas `width` / `height` (either may be `nil` to follow the content), `padding` and `background`. To add a platform, add an entry to `PlatformPreset.all`; do not add a new code path. At export, `renderForPreset` scales the output uniformly to fit inside the canvas minus padding and letterboxes the rest, so nothing is cropped. The preset is applied to `comics` and every numbered panel file.
 
 Run the tests and linter before opening a PR. Do not open a PR with failing checks unless you state why in the PR description.
 

@@ -8,6 +8,11 @@ let package = Package(
         .executableTarget(
             name: "ImageInspector",
             path: "Sources/ImageInspector"
+        ),
+        .testTarget(
+            name: "ImageInspectorTests",
+            dependencies: ["ImageInspector"],
+            path: "Tests/ImageInspectorTests"
         )
     ]
 )
