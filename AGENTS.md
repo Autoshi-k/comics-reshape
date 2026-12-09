@@ -23,30 +23,39 @@ The goal is that one source comic can be exported cleanly for many targets (mobi
 
 ### Repository map
 
-macOS SwiftUI app, built with Swift Package Manager (macOS 14+). Agents should keep this section accurate when they change the layout.
-
 ```
-Package.swift                         # SwiftPM manifest (executable target + test target)
-Sources/ImageInspector/
-  ImageInspectorApp.swift             # app entry point
-  ContentView.swift                   # three-column UI, platform picker, Save flow
-  ImageProcessor.swift                # panel detection, stacking, and renderExports (per-platform files)
-  PlatformPreset.swift                # platform presets and export specs as data
-  HeaderFooterStore.swift             # persisted header/footer images
-  ImageModel.swift, ImagePanel.swift, Extensions.swift
-Tests/ImageInspectorTests/            # XCTest unit tests
-scripts/build-app.sh                  # builds a shareable "Comics Reshape.app" + zip in dist/
-assets/                               # app icon source
+Package.swift                     # SwiftPM manifest (macOS 14+, Swift 5.9+)
+Sources/ImageInspector/           # macOS SwiftUI app ("Comics Reshape"): UI, loading, saving, reflow
+  ImageProcessor.swift            #   stacks panels into a strip; renderExports builds per-platform files
+  PlatformPreset.swift            #   platform presets and export specs, as data
+  ContentView.swift               #   three-column layout, platform picker, Save flow
+Sources/PanelDetection/           # panel detection + reading order library (no AppKit/SwiftUI)
+  PanelDetector.swift             #   pure Swift, works on an RGBA buffer; runs on Linux too
+  PanelDetector+CoreGraphics.swift  #   CGImage entry point used by the app
+Tests/PanelDetectionTests/        # XCTest unit tests for detection and reading order
+Tests/ImageInspectorTests/        # XCTest unit tests for presets and export files (macOS only)
+samples/                          # synthetic sample pages + manifest.json with expected panels
+scripts/build-app.sh              # builds the shareable .app bundle and zip into dist/
+scripts/make-samples.py           # regenerates samples/ (needs Pillow)
+scripts/make-icon.swift           # icon helper used by build-app.sh
 ```
 
 ### Build, run, test
 
 ```
-swift build                 # build
-swift run                   # run the app
-swift test                  # run unit tests
-./scripts/build-app.sh      # package the .app (macOS only)
+# install   Xcode 15+ (or a Swift 5.9+ toolchain) on macOS 14+. No other dependencies.
+# run       swift run ImageInspector          (or open Package.swift in Xcode and Run)
+# build app ./scripts/build-app.sh [version]  (writes dist/Comics Reshape.app and .zip)
+# test      swift test
+# samples   python3 scripts/make-samples.py   (pip install pillow; rewrites samples/ and manifest.json)
+# lint      none configured yet
 ```
+
+The app target needs SwiftUI/AppKit, so it only builds on macOS. The `PanelDetection` library and its
+tests are platform-independent; on Linux `swift test` fails building the app target, so build the tests
+with `swift build --build-tests` (ignore the app errors) and run
+`.build/<triple>/debug/ImageInspectorPackageTests.xctest`. The sample-page tests decode PNGs with
+ImageIO and are skipped off macOS.
 
 ### Platform presets
 
@@ -66,7 +75,7 @@ Defined as data in `Sources/ImageInspector/PlatformPreset.swift`:
 
 `renderExports` turns the full-resolution processor output into those files; `render(_:to:)` scales uniformly to fit the canvas minus padding and letterboxes the rest, so nothing is cropped. To change a size or add a combination, edit the data; do not add a code path.
 
-Run the tests and linter before opening a PR. Do not open a PR with failing checks unless you state why in the PR description.
+Run the tests (and the linter, once one is configured) before opening a PR. Do not open a PR with failing checks unless you state why in the PR description.
 
 ## 2. Hard rules (never break these)
 
