@@ -23,27 +23,39 @@ The goal is that one source comic can be exported cleanly for many targets (mobi
 
 ### Repository map
 
-<!-- TODO (human): fill in with the real structure. Agents should keep this section accurate when they change the layout. -->
-
 ```
-/src          # application code
-/tests        # tests
-/docs         # documentation
-/samples      # sample comic pages used for testing
+Package.swift                     # SwiftPM manifest (macOS 14+, Swift 5.9+)
+Sources/ImageInspector/           # macOS SwiftUI app ("Comics Reshape"): UI, loading, saving, reflow
+  ImageProcessor.swift            #   crops detected panels and stacks them into a vertical strip
+  ContentView.swift               #   three-column input / settings / output layout
+Sources/PanelDetection/           # panel detection + reading order library (no AppKit/SwiftUI)
+  PanelDetector.swift             #   pure Swift, works on an RGBA buffer; runs on Linux too
+  PanelDetector+CoreGraphics.swift  #   CGImage entry point used by the app
+Tests/PanelDetectionTests/        # XCTest unit tests for detection and reading order
+samples/                          # synthetic sample pages + manifest.json with expected panels
+scripts/build-app.sh              # builds the shareable .app bundle and zip into dist/
+scripts/make-samples.py           # regenerates samples/ (needs Pillow)
+scripts/make-icon.swift           # icon helper used by build-app.sh
 ```
 
 ### Build, run, test
 
-<!-- TODO (human): replace with the real commands. -->
-
 ```
-# install
-# run
-# test
-# lint
+# install   Xcode 15+ (or a Swift 5.9+ toolchain) on macOS 14+. No other dependencies.
+# run       swift run ImageInspector          (or open Package.swift in Xcode and Run)
+# build app ./scripts/build-app.sh [version]  (writes dist/Comics Reshape.app and .zip)
+# test      swift test
+# samples   python3 scripts/make-samples.py   (pip install pillow; rewrites samples/ and manifest.json)
+# lint      none configured yet
 ```
 
-Run the tests and linter before opening a PR. Do not open a PR with failing checks unless you state why in the PR description.
+The app target needs SwiftUI/AppKit, so it only builds on macOS. The `PanelDetection` library and its
+tests are platform-independent; on Linux `swift test` fails building the app target, so build the tests
+with `swift build --build-tests` (ignore the app errors) and run
+`.build/<triple>/debug/ImageInspectorPackageTests.xctest`. The sample-page tests decode PNGs with
+ImageIO and are skipped off macOS.
+
+Run the tests (and the linter, once one is configured) before opening a PR. Do not open a PR with failing checks unless you state why in the PR description.
 
 ## 2. Hard rules (never break these)
 
