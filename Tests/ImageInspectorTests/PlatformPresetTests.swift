@@ -60,8 +60,15 @@ final class PlatformPresetTests: XCTestCase {
                 let l = exportLayout(sourceWidth: w, sourceHeight: h, spec: spec)
                 let canvas = CGRect(x: 0, y: 0, width: l.canvasWidth, height: l.canvasHeight)
                 XCTAssertTrue(canvas.contains(l.artRect), "\(spec.fileStem) crops a \(w)x\(h) image")
-                let expectedH = l.artRect.width * CGFloat(h) / CGFloat(w)
-                XCTAssertEqual(l.artRect.height, expectedH, accuracy: 1.0, "\(spec.fileStem) distorts a \(w)x\(h) image")
+                // Check the shorter side against the longer one: rounding the short side to whole
+                // pixels moves it by up to 0.5, which the aspect ratio would magnify on the long side.
+                if w >= h {
+                    let expectedH = l.artRect.width * CGFloat(h) / CGFloat(w)
+                    XCTAssertEqual(l.artRect.height, expectedH, accuracy: 1.0, "\(spec.fileStem) distorts a \(w)x\(h) image")
+                } else {
+                    let expectedW = l.artRect.height * CGFloat(w) / CGFloat(h)
+                    XCTAssertEqual(l.artRect.width, expectedW, accuracy: 1.0, "\(spec.fileStem) distorts a \(w)x\(h) image")
+                }
             }
         }
     }
