@@ -198,22 +198,49 @@ private func scaledToWidth(_ image: NSImage, width: Int) -> CGImage? {
     return ctx.makeImage()
 }
 
-// MARK: - Platform presets
+// MARK: - Platform exports
 
-/// Fits `image` onto the canvas described by `preset`, for export.
+/// One file a download writes.
+public struct ExportFile: Sendable {
+    /// File name without extension, e.g. "webtoon" or "3".
+    public let name: String
+    public let image: NSImage
+}
+
+/// Produces every file the preset asks for, from the full-resolution processor output.
 ///
-/// The artwork is scaled uniformly so it fits inside the canvas minus the preset's padding,
-/// then centred; any leftover space is filled with the preset's background (letterboxing).
-/// Nothing is ever cropped. A dimension the preset leaves as `nil` follows the content, so a
-/// width-only preset (e.g. a Webtoon strip) gives a fixed-width image of whatever height it needs.
-/// The passthrough ("Original") preset returns the image unchanged.
-public func renderForPreset(_ image: NSImage, preset: PlatformPreset) -> NSImage {
-    guard !preset.isPassthrough,
-          let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+/// - A `.strip` spec uses `processed.comics` (opening panel, panels, closing panel) and gives one file.
+/// - A `.singlePanels` spec uses each detected panel on its own and gives one file per panel.
+///   If detection found no panels, the whole page is exported as one image rather than nothing.
+public func renderExports(_ processed: ProcessedComic, page: NSImage, preset: PlatformPreset) -> [ExportFile] {
+    preset.exports.flatMap { spec -> [ExportFile] in
+        switch spec.content {
+        case .strip:
+            return [ExportFile(name: spec.fileStem, image: render(processed.comics, to: spec))]
+        case .singlePanels:
+            let sources = processed.panels.isEmpty ? [page] : processed.panels
+            return sources.enumerated().map { index, panel in
+                ExportFile(name: "\(spec.fileStem)\(index + 1)", image: render(panel, to: spec))
+            }
+        }
+    }
+}
+
+/// Fits `image` onto the canvas described by `spec`.
+///
+/// The artwork is scaled uniformly so it fits inside the canvas minus the spec's padding,
+/// then centred; leftover space is filled with the spec's background (letterboxing).
+/// Nothing is ever cropped. A spec with no height gives a fixed-width image of whatever height it needs.
+public func render(_ image: NSImage, to spec: ExportSpec) -> NSImage {
+    guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
           cg.width > 0, cg.height > 0
     else { return image }
 
-    let layout = presetLayout(sourceWidth: cg.width, sourceHeight: cg.height, preset: preset)
+    let layout = exportLayout(sourceWidth: cg.width, sourceHeight: cg.height, spec: spec)
+    if layout.canvasWidth == cg.width, layout.canvasHeight == cg.height,
+       layout.artRect == CGRect(x: 0, y: 0, width: cg.width, height: cg.height) {
+        return image   // already the right size: avoid a needless resample
+    }
 
     guard let ctx = CGContext(
         data: nil,
@@ -223,7 +250,7 @@ public func renderForPreset(_ image: NSImage, preset: PlatformPreset) -> NSImage
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     ) else { return image }
 
-    ctx.setFillColor(preset.background.cgColor)
+    ctx.setFillColor(spec.background.cgColor)
     ctx.fill(CGRect(x: 0, y: 0, width: layout.canvasWidth, height: layout.canvasHeight))
     ctx.interpolationQuality = .high
     ctx.draw(cg, in: layout.artRect)
@@ -233,36 +260,33 @@ public func renderForPreset(_ image: NSImage, preset: PlatformPreset) -> NSImage
 }
 
 /// Canvas size and where the artwork goes on it. Pure geometry, kept separate so it is easy to test.
-struct PresetLayout: Equatable {
+struct ExportLayout: Equatable {
     let canvasWidth: Int
     let canvasHeight: Int
     let artRect: CGRect
 }
 
-func presetLayout(sourceWidth: Int, sourceHeight: Int, preset: PlatformPreset) -> PresetLayout {
+func exportLayout(sourceWidth: Int, sourceHeight: Int, spec: ExportSpec) -> ExportLayout {
     let srcW = CGFloat(sourceWidth), srcH = CGFloat(sourceHeight)
-    let pad  = CGFloat(max(0, preset.padding))
+    let pad  = CGFloat(max(0, spec.padding))
 
-    // Room available for the artwork along each fixed side; nil = unconstrained.
-    let availW = preset.width.map  { max(1, CGFloat($0) - 2 * pad) }
-    let availH = preset.height.map { max(1, CGFloat($0) - 2 * pad) }
-
+    let availW = max(1, CGFloat(spec.width) - 2 * pad)
     let scale: CGFloat
-    switch (availW, availH) {
-    case let (w?, h?):   scale = min(w / srcW, h / srcH)
-    case let (w?, nil):  scale = w / srcW
-    case let (nil, h?):  scale = h / srcH
-    case (nil, nil):     scale = 1
+    if let height = spec.height {
+        let availH = max(1, CGFloat(height) - 2 * pad)
+        scale = min(availW / srcW, availH / srcH)
+    } else {
+        scale = availW / srcW
     }
 
     let artW = max(1, (srcW * scale).rounded())
     let artH = max(1, (srcH * scale).rounded())
-    let canvasW = preset.width  ?? Int(artW + 2 * pad)
-    let canvasH = preset.height ?? Int(artH + 2 * pad)
+    let canvasW = spec.width
+    let canvasH = spec.height ?? Int(artH + 2 * pad)
 
     let x = ((CGFloat(canvasW) - artW) / 2).rounded(.down)
     let y = ((CGFloat(canvasH) - artH) / 2).rounded(.down)
-    return PresetLayout(
+    return ExportLayout(
         canvasWidth: canvasW,
         canvasHeight: canvasH,
         artRect: CGRect(x: x, y: y, width: artW, height: artH)

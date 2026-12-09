@@ -30,8 +30,8 @@ Package.swift                         # SwiftPM manifest (executable target + te
 Sources/ImageInspector/
   ImageInspectorApp.swift             # app entry point
   ContentView.swift                   # three-column UI, platform picker, Save flow
-  ImageProcessor.swift                # panel detection, stacking, and renderForPreset (export fitting)
-  PlatformPreset.swift                # platform presets as data (PlatformPreset.all)
+  ImageProcessor.swift                # panel detection, stacking, and renderExports (per-platform files)
+  PlatformPreset.swift                # platform presets and export specs as data
   HeaderFooterStore.swift             # persisted header/footer images
   ImageModel.swift, ImagePanel.swift, Extensions.swift
 Tests/ImageInspectorTests/            # XCTest unit tests
@@ -50,7 +50,21 @@ swift test                  # run unit tests
 
 ### Platform presets
 
-Presets live in `Sources/ImageInspector/PlatformPreset.swift`. Each one is a data entry with a stable `id`, a display `name`, canvas `width` / `height` (either may be `nil` to follow the content), `padding` and `background`. To add a platform, add an entry to `PlatformPreset.all`; do not add a new code path. At export, `renderForPreset` scales the output uniformly to fit inside the canvas minus padding and letterboxes the rest, so nothing is cropped. The preset is applied to `comics` and every numbered panel file.
+Supported platforms (owner decision, Dec 2026): **Webtoon** and **Instagram** (square or portrait) only. Do not add other platforms without a human asking.
+
+Defined as data in `Sources/ImageInspector/PlatformPreset.swift`:
+
+- An `ExportSpec` is one kind of output: `content` (`.strip` = opening panel + panels + closing panel in one tall image, or `.singlePanels` = one image per panel, no opening/closing), canvas `width`, optional `height` (`nil` = follows content), `padding`, `background`, and `fileStem`.
+- A `PlatformPreset` is a picker option: a stable `id`, a `name`, and the list of `ExportSpec`s one download writes.
+
+| Picker option | Files written |
+|---|---|
+| Webtoon \| Instagram square (default) | `webtoon` (800 wide) + `1…N` (1080×1080) |
+| Webtoon \| Instagram portrait | `webtoon` (800 wide) + `1…N` (1080×1350) |
+| Webtoon | `webtoon` only |
+| Instagram square / portrait | `1…N` only |
+
+`renderExports` turns the full-resolution processor output into those files; `render(_:to:)` scales uniformly to fit the canvas minus padding and letterboxes the rest, so nothing is cropped. To change a size or add a combination, edit the data; do not add a code path.
 
 Run the tests and linter before opening a PR. Do not open a PR with failing checks unless you state why in the PR description.
 
