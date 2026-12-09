@@ -6,11 +6,26 @@ public struct ProcessedComic {
     public let comics: NSImage
     /// Each detected panel on its own, in reading order (empty if no panels were detected).
     public let panels: [NSImage]
+    /// Fixed-ratio carousel slides (empty unless a carousel layout was requested).
+    public let slides: [NSImage]
+
+    init(comics: NSImage, panels: [NSImage], slides: [NSImage] = []) {
+        self.comics = comics
+        self.panels = panels
+        self.slides = slides
+    }
 }
 
 /// Detects comic panels via white gutter bands, sorts into reading order,
 /// then stacks the cropped panels in a vertical column with optional header/footer.
-public func processImage(_ input: NSImage, header: NSImage? = nil, footer: NSImage? = nil) -> ProcessedComic {
+/// For a carousel layout it also packs header, panels and footer into fixed-ratio slides,
+/// never splitting a panel across two slides.
+public func processImage(
+    _ input: NSImage,
+    header: NSImage? = nil,
+    footer: NSImage? = nil,
+    layout: OutputLayout = .strip
+) -> ProcessedComic {
     guard let cgInput = input.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
         return ProcessedComic(comics: input, panels: [])
     }
@@ -55,9 +70,22 @@ public func processImage(_ input: NSImage, header: NSImage? = nil, footer: NSIma
     }
 
     guard let result = context.makeImage() else { return ProcessedComic(comics: input, panels: panels) }
+
+    var slides: [NSImage] = []
+    if let ratio = layout.slideRatio {
+        let plan = packIntoSlides(
+            itemSizes: allCrops.map { CGSize(width: $0.width, height: $0.height) },
+            ratio: ratio
+        )
+        slides = renderSlides(plan, items: allCrops).map {
+            NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height))
+        }
+    }
+
     return ProcessedComic(
         comics: NSImage(cgImage: result, size: NSSize(width: outputWidth, height: outputHeight)),
-        panels: panels
+        panels: panels,
+        slides: slides
     )
 }
 

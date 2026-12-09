@@ -6,6 +6,8 @@ struct ContentView: View {
     @State private var model: ImageModel?
     @State private var outputImage: NSImage?
     @State private var panelImages: [NSImage] = []
+    @State private var slideImages: [NSImage] = []
+    @State private var layout: OutputLayout = .strip
     @State private var isProcessing = false
     @State private var isDragOver = false
 
@@ -23,6 +25,9 @@ struct ContentView: View {
         }
         .frame(minWidth: 960, minHeight: 580)
         .onChange(of: store.layoutVersion) {
+            if let m = model { runProcessor(on: m) }
+        }
+        .onChange(of: layout) {
             if let m = model { runProcessor(on: m) }
         }
     }
@@ -45,6 +50,21 @@ struct ContentView: View {
     // MARK: - Column B: output image preview
 
     private var columnB: some View {
+        VStack(spacing: 0) {
+            Picker("Layout", selection: $layout) {
+                ForEach(OutputLayout.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            Divider()
+            outputPreview
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var outputPreview: some View {
         ZStack {
             CheckerboardBackground()
             if isProcessing {
@@ -53,6 +73,23 @@ struct ContentView: View {
                     Text("Detecting squares…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+            } else if layout.slideRatio != nil, !slideImages.isEmpty {
+                ScrollView(.vertical) {
+                    VStack(spacing: 12) {
+                        ForEach(Array(slideImages.enumerated()), id: \.offset) { index, slide in
+                            VStack(spacing: 4) {
+                                Image(nsImage: slide)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .overlay(Rectangle().stroke(Color.secondary.opacity(0.4), lineWidth: 0.5))
+                                Text("Slide \(index + 1) of \(slideImages.count)")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding(8)
                 }
             } else if let img = outputImage {
                 ScrollView(.vertical) {
@@ -170,6 +207,7 @@ struct ContentView: View {
                         self.model = nil
                         self.outputImage = nil
                         self.panelImages = []
+                        self.slideImages = []
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
@@ -288,7 +326,9 @@ struct ContentView: View {
     ]}
 
     private func outputInfoRows(image: NSImage, sourceModel: ImageModel) -> [(String, String)] {
-        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return [] }
+        let isCarousel = layout.slideRatio != nil && !slideImages.isEmpty
+        let shown = isCarousel ? slideImages[0] : image
+        guard let cg = shown.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return [] }
         let csName: String = {
             guard let cs = cg.colorSpace else { return "sRGB" }
             if let name = cs.name { return (name as String).components(separatedBy: "/").last ?? (name as String) }
@@ -301,7 +341,8 @@ struct ContentView: View {
         }()
         let hasAlpha = cg.alphaInfo != .none && cg.alphaInfo != .noneSkipFirst && cg.alphaInfo != .noneSkipLast
         return [
-            ("Filename",      panelImages.isEmpty ? "comics.png" : "comics.png + \(panelImages.count) panels (1–\(panelImages.count))"),
+            ("Filename",      outputFilenameSummary),
+            ("Layout",        isCarousel ? "\(layout.title) · \(slideImages.count) slides" : layout.title),
             ("Format",        "PNG"),
             ("File Size",     "—"),
             ("Dimensions",    "\(cg.width) × \(cg.height) px"),
@@ -312,9 +353,20 @@ struct ContentView: View {
         ]
     }
 
+    private var outputFilenameSummary: String {
+        let main: String
+        if layout.slideRatio != nil, !slideImages.isEmpty {
+            main = slideImages.count == 1 ? "slide-1.png" : "slide-1…\(slideImages.count).png"
+        } else {
+            main = "comics.png"
+        }
+        return panelImages.isEmpty ? main : "\(main) + \(panelImages.count) panels (1–\(panelImages.count))"
+    }
+
     // MARK: - Download
 
-    /// Asks for a folder, then writes "comics" (the stacked output) plus each panel as "1", "2", … in reading order.
+    /// Asks for a folder, then writes the main output plus each panel as "1", "2", … in reading order.
+    /// The main output is "comics" (the stacked strip) or, for a carousel layout, "slide-1", "slide-2", ….
     private func saveOutput(as format: SaveFormat) {
         guard let img = outputImage else { return }
         let panel = NSOpenPanel()
@@ -330,7 +382,13 @@ struct ContentView: View {
         func encode(_ image: NSImage) -> Data? {
             format == .png ? image.pngData() : image.jpegData(compressionQuality: 0.92)
         }
-        try? encode(img)?.write(to: folder.appendingPathComponent("comics.\(ext)"))
+        if layout.slideRatio != nil, !slideImages.isEmpty {
+            for (index, slide) in slideImages.enumerated() {
+                try? encode(slide)?.write(to: folder.appendingPathComponent("slide-\(index + 1).\(ext)"))
+            }
+        } else {
+            try? encode(img)?.write(to: folder.appendingPathComponent("comics.\(ext)"))
+        }
         for (index, panelImage) in panelImages.enumerated() {
             try? encode(panelImage)?.write(to: folder.appendingPathComponent("\(index + 1).\(ext)"))
         }
@@ -390,13 +448,18 @@ struct ContentView: View {
         isProcessing = true
         outputImage = nil
         panelImages = []
+        slideImages = []
         let header = store.headerImage
         let footer = store.footerImage
+        let layout = self.layout
         DispatchQueue.global(qos: .userInitiated).async {
-            let result = processImage(m.nsImage, header: header, footer: footer)
+            let result = processImage(m.nsImage, header: header, footer: footer, layout: layout)
             DispatchQueue.main.async {
+                // Ignore a stale result if the layout changed while this run was in flight.
+                guard layout == self.layout else { return }
                 outputImage = result.comics
                 panelImages = result.panels
+                slideImages = result.slides
                 isProcessing = false
             }
         }
