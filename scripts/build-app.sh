@@ -1,12 +1,14 @@
 #!/bin/bash
-# Builds "Comics Reshape.app" (Apple Silicon + Intel) and a shareable zip in dist/.
-# Usage: ./scripts/build-app.sh [version]   (version defaults to 1.0)
+# Builds "Comics Reshape.app" (Apple Silicon + Intel) and a shareable zip in dist/, for passing to friends.
+# The Mac App Store build comes from the Xcode project in App/ instead (see README).
+# Usage: ./scripts/build-app.sh [version] [build]   (defaults: version 1.0, build 1)
 set -euo pipefail
 
 APP_NAME="Comics Reshape"
 EXECUTABLE="ImageInspector"            # product name from Package.swift
 BUNDLE_ID="com.autoshi.comics-reshape"
 VERSION="${1:-1.0}"
+BUILD="${2:-1}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
@@ -53,7 +55,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key>            <string>AppIcon</string>
     <key>CFBundlePackageType</key>         <string>APPL</string>
     <key>CFBundleShortVersionString</key>  <string>$VERSION</string>
-    <key>CFBundleVersion</key>             <string>$VERSION</string>
+    <key>CFBundleVersion</key>             <string>$BUILD</string>
+    <key>LSApplicationCategoryType</key>   <string>public.app-category.graphics-design</string>
+    <key>ITSAppUsesNonExemptEncryption</key> <false/>
     <key>LSMinimumSystemVersion</key>      <string>14.0</string>
     <key>NSHighResolutionCapable</key>     <true/>
     <key>NSPrincipalClass</key>            <string>NSApplication</string>
