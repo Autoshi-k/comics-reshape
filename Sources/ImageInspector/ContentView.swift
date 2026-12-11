@@ -4,8 +4,13 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @EnvironmentObject var store: HeaderFooterStore
     @State private var model: ImageModel?
-    @State private var outputImage: NSImage?
-    @State private var panelImages: [NSImage] = []
+    /// Processor output at full resolution, before any platform preset is applied.
+    @State private var processed: ProcessedComic?
+    /// Bumped on every new processing run, so late results from an older run are dropped.
+    @State private var processRun = 0
+    /// What is previewed and saved: the files the selected platform preset produces.
+    @State private var exports: [ExportFile] = []
+    @AppStorage("platformPresetID") private var presetID: String = PlatformPreset.default.id
     @State private var isProcessing = false
     @State private var isDragOver = false
 
@@ -25,6 +30,9 @@ struct ContentView: View {
         .onChange(of: store.layoutVersion) {
             if let m = model { runProcessor(on: m) }
         }
+        .onChange(of: presetID) {
+            applyPreset()
+        }
     }
 
     // MARK: - Column A: input + header/footer settings
@@ -32,6 +40,8 @@ struct ContentView: View {
     private var columnA: some View {
         VStack(spacing: 0) {
             headerFooterSection
+            Divider()
+            presetSection
             Divider()
             if let model {
                 inputImageSection(model: model)
@@ -50,16 +60,26 @@ struct ContentView: View {
             if isProcessing {
                 VStack(spacing: 8) {
                     ProgressView()
-                    Text("Detecting squares…")
+                    Text(processed == nil ? "Detecting squares…" : "Fitting to platform…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-            } else if let img = outputImage {
+            } else if !exports.isEmpty {
                 ScrollView(.vertical) {
-                    Image(nsImage: img)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(8)
+                    VStack(spacing: 16) {
+                        ForEach(Array(exports.enumerated()), id: \.offset) { _, file in
+                            VStack(spacing: 4) {
+                                Image(nsImage: file.image)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .shadow(radius: 1)
+                                Text("\(file.name) · \(pixelSize(file.image))")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding(8)
                 }
             } else {
                 Text(model == nil ? "Load an image to see output" : "Processing…")
@@ -78,9 +98,9 @@ struct ContentView: View {
         VStack(spacing: 0) {
             columnHeader("Output Details")
             Divider()
-            if let img = outputImage, let m = model {
+            if !exports.isEmpty {
                 ScrollView {
-                    infoTable(rows: outputInfoRows(image: img, sourceModel: m))
+                    infoTable(rows: outputInfoRows())
                 }
             } else {
                 Spacer()
@@ -149,6 +169,28 @@ struct ContentView: View {
         .padding(.vertical, 8)
     }
 
+    // MARK: - Platform preset section (column A)
+
+    private var selectedPreset: PlatformPreset { PlatformPreset.preset(withID: presetID) }
+
+    private var presetSection: some View {
+        HStack(spacing: 10) {
+            Text("Platform")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(width: 60, alignment: .leading)
+            Picker("Platform", selection: $presetID) {
+                ForEach(PlatformPreset.all) { preset in
+                    Text(preset.name).tag(preset.id)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
     // MARK: - Input image section (column A, when image is loaded)
 
     private func inputImageSection(model: ImageModel) -> some View {
@@ -168,8 +210,10 @@ struct ContentView: View {
 
                     Button {
                         self.model = nil
-                        self.outputImage = nil
-                        self.panelImages = []
+                        self.processRun += 1
+                        self.processed = nil
+                        self.exports = []
+                        self.isProcessing = false
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
@@ -268,7 +312,7 @@ struct ContentView: View {
             }
             .menuStyle(.borderedButton)
             .fixedSize()
-            .disabled(outputImage == nil)
+            .disabled(exports.isEmpty || isProcessing)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -287,52 +331,41 @@ struct ContentView: View {
         ("Alpha Channel", model.hasAlpha ? "Yes" : "No"),
     ]}
 
-    private func outputInfoRows(image: NSImage, sourceModel: ImageModel) -> [(String, String)] {
-        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return [] }
-        let csName: String = {
-            guard let cs = cg.colorSpace else { return "sRGB" }
-            if let name = cs.name { return (name as String).components(separatedBy: "/").last ?? (name as String) }
-            switch cs.model {
-            case .rgb:        return "RGB"
-            case .cmyk:       return "CMYK"
-            case .monochrome: return "Grayscale"
-            default:          return "Unknown"
-            }
-        }()
-        let hasAlpha = cg.alphaInfo != .none && cg.alphaInfo != .noneSkipFirst && cg.alphaInfo != .noneSkipLast
-        return [
-            ("Filename",      panelImages.isEmpty ? "comics.png" : "comics.png + \(panelImages.count) panels (1–\(panelImages.count))"),
-            ("Format",        "PNG"),
-            ("File Size",     "—"),
-            ("Dimensions",    "\(cg.width) × \(cg.height) px"),
-            ("Resolution",    "72 DPI"),
-            ("Color Space",   csName),
-            ("Bit Depth",     "\(cg.bitsPerComponent) bpc · \(cg.bitsPerPixel) bpp"),
-            ("Alpha Channel", hasAlpha ? "Yes" : "No"),
+    /// Platform, then one row per file the download will write, with its pixel size.
+    private func outputInfoRows() -> [(String, String)] {
+        var rows: [(String, String)] = [
+            ("Platform", selectedPreset.name),
+            ("Files",    "\(exports.count)"),
         ]
+        rows += exports.map { ("\($0.name).png", pixelSize($0.image)) }
+        return rows
+    }
+
+    private func pixelSize(_ image: NSImage) -> String {
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return "—" }
+        return "\(cg.width) × \(cg.height) px"
     }
 
     // MARK: - Download
 
-    /// Asks for a folder, then writes "comics" (the stacked output) plus each panel as "1", "2", … in reading order.
+    /// Asks for a folder, then writes exactly the files the selected preset produces:
+    /// "webtoon" for a Webtoon strip, "1", "2", … (reading order) for Instagram single panels, or both.
     private func saveOutput(as format: SaveFormat) {
-        guard let img = outputImage else { return }
+        guard !exports.isEmpty else { return }
+        let files = exports
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.prompt = "Save Here"
-        panel.message = "Choose a folder for the comics and its panels"
+        panel.message = "Choose a folder for the \(selectedPreset.name) files"
         guard panel.runModal() == .OK, let folder = panel.url else { return }
 
         let ext = format == .png ? "png" : "jpg"
-        func encode(_ image: NSImage) -> Data? {
-            format == .png ? image.pngData() : image.jpegData(compressionQuality: 0.92)
-        }
-        try? encode(img)?.write(to: folder.appendingPathComponent("comics.\(ext)"))
-        for (index, panelImage) in panelImages.enumerated() {
-            try? encode(panelImage)?.write(to: folder.appendingPathComponent("\(index + 1).\(ext)"))
+        for file in files {
+            let data = format == .png ? file.image.pngData() : file.image.jpegData(compressionQuality: 0.92)
+            try? data?.write(to: folder.appendingPathComponent("\(file.name).\(ext)"))
         }
     }
 
@@ -387,16 +420,41 @@ struct ContentView: View {
     }
 
     private func runProcessor(on m: ImageModel) {
+        processRun += 1
+        let run = processRun
         isProcessing = true
-        outputImage = nil
-        panelImages = []
+        processed = nil
+        exports = []
         let header = store.headerImage
         let footer = store.footerImage
+        let preset = selectedPreset
         DispatchQueue.global(qos: .userInitiated).async {
             let result = processImage(m.nsImage, header: header, footer: footer)
+            let files = renderExports(result, page: m.nsImage, preset: preset)
             DispatchQueue.main.async {
-                outputImage = result.comics
-                panelImages = result.panels
+                guard run == processRun else { return }   // a newer image or header/footer change took over
+                processed = result
+                if preset.id == presetID {
+                    exports = files
+                    isProcessing = false
+                } else {
+                    applyPreset()   // the preset changed while we were detecting
+                }
+            }
+        }
+    }
+
+    /// Re-renders the already-processed output for the selected preset. Panel detection is not re-run.
+    private func applyPreset() {
+        guard let result = processed, let page = model?.nsImage else { return }
+        let run = processRun
+        let preset = selectedPreset
+        isProcessing = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let files = renderExports(result, page: page, preset: preset)
+            DispatchQueue.main.async {
+                guard run == processRun, preset.id == presetID else { return }   // superseded
+                exports = files
                 isProcessing = false
             }
         }

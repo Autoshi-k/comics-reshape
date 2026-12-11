@@ -26,12 +26,14 @@ The goal is that one source comic can be exported cleanly for many targets (mobi
 ```
 Package.swift                     # SwiftPM manifest (macOS 14+, Swift 5.9+)
 Sources/ImageInspector/           # macOS SwiftUI app ("Comics Reshape"): UI, loading, saving, reflow
-  ImageProcessor.swift            #   crops detected panels and stacks them into a vertical strip
-  ContentView.swift               #   three-column input / settings / output layout
+  ImageProcessor.swift            #   stacks panels into a strip; renderExports builds per-platform files
+  PlatformPreset.swift            #   platform presets and export specs, as data
+  ContentView.swift               #   three-column layout, platform picker, Save flow
 Sources/PanelDetection/           # panel detection + reading order library (no AppKit/SwiftUI)
   PanelDetector.swift             #   pure Swift, works on an RGBA buffer; runs on Linux too
   PanelDetector+CoreGraphics.swift  #   CGImage entry point used by the app
 Tests/PanelDetectionTests/        # XCTest unit tests for detection and reading order
+Tests/ImageInspectorTests/        # XCTest unit tests for presets and export files (macOS only)
 samples/                          # synthetic sample pages + manifest.json with expected panels
 scripts/build-app.sh              # builds the shareable .app bundle and zip into dist/
 scripts/make-samples.py           # regenerates samples/ (needs Pillow)
@@ -54,6 +56,24 @@ tests are platform-independent; on Linux `swift test` fails building the app tar
 with `swift build --build-tests` (ignore the app errors) and run
 `.build/<triple>/debug/ImageInspectorPackageTests.xctest`. The sample-page tests decode PNGs with
 ImageIO and are skipped off macOS.
+
+### Platform presets
+
+Supported platforms (owner decision, Dec 2026): **Webtoon** and **Instagram** (square or portrait) only. Do not add other platforms without a human asking.
+
+Defined as data in `Sources/ImageInspector/PlatformPreset.swift`:
+
+- An `ExportSpec` is one kind of output: `content` (`.strip` = opening panel + panels + closing panel in one tall image, or `.singlePanels` = one image per panel, no opening/closing), canvas `width`, optional `height` (`nil` = follows content), `padding`, `background`, and `fileStem`.
+- A `PlatformPreset` is a picker option: a stable `id`, a `name`, and the list of `ExportSpec`s one download writes.
+
+| Picker option | Files written |
+|---|---|
+| Webtoon \| Instagram square (default) | `webtoon` (800 wide) + `1…N` (1080×1080) |
+| Webtoon \| Instagram portrait | `webtoon` (800 wide) + `1…N` (1080×1350) |
+| Webtoon | `webtoon` only |
+| Instagram square / portrait | `1…N` only |
+
+`renderExports` turns the full-resolution processor output into those files; `render(_:to:)` scales uniformly to fit the canvas minus padding and letterboxes the rest, so nothing is cropped. To change a size or add a combination, edit the data; do not add a code path.
 
 Run the tests (and the linter, once one is configured) before opening a PR. Do not open a PR with failing checks unless you state why in the PR description.
 

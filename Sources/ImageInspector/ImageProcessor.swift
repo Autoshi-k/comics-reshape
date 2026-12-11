@@ -80,3 +80,98 @@ private func scaledToWidth(_ image: NSImage, width: Int) -> CGImage? {
     ctx.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: newHeight))
     return ctx.makeImage()
 }
+
+// MARK: - Platform exports
+
+/// One file a download writes.
+public struct ExportFile: Sendable {
+    /// File name without extension, e.g. "webtoon" or "3".
+    public let name: String
+    public let image: NSImage
+}
+
+/// Produces every file the preset asks for, from the full-resolution processor output.
+///
+/// - A `.strip` spec uses `processed.comics` (opening panel, panels, closing panel) and gives one file.
+/// - A `.singlePanels` spec uses each detected panel on its own and gives one file per panel.
+///   If detection found no panels, the whole page is exported as one image rather than nothing.
+public func renderExports(_ processed: ProcessedComic, page: NSImage, preset: PlatformPreset) -> [ExportFile] {
+    preset.exports.flatMap { spec -> [ExportFile] in
+        switch spec.content {
+        case .strip:
+            return [ExportFile(name: spec.fileStem, image: render(processed.comics, to: spec))]
+        case .singlePanels:
+            let sources = processed.panels.isEmpty ? [page] : processed.panels
+            return sources.enumerated().map { index, panel in
+                ExportFile(name: "\(spec.fileStem)\(index + 1)", image: render(panel, to: spec))
+            }
+        }
+    }
+}
+
+/// Fits `image` onto the canvas described by `spec`.
+///
+/// The artwork is scaled uniformly so it fits inside the canvas minus the spec's padding,
+/// then centred; leftover space is filled with the spec's background (letterboxing).
+/// Nothing is ever cropped. A spec with no height gives a fixed-width image of whatever height it needs.
+public func render(_ image: NSImage, to spec: ExportSpec) -> NSImage {
+    guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+          cg.width > 0, cg.height > 0
+    else { return image }
+
+    let layout = exportLayout(sourceWidth: cg.width, sourceHeight: cg.height, spec: spec)
+    if layout.canvasWidth == cg.width, layout.canvasHeight == cg.height,
+       layout.artRect == CGRect(x: 0, y: 0, width: cg.width, height: cg.height) {
+        return image   // already the right size: avoid a needless resample
+    }
+
+    guard let ctx = CGContext(
+        data: nil,
+        width: layout.canvasWidth, height: layout.canvasHeight,
+        bitsPerComponent: 8, bytesPerRow: layout.canvasWidth * 4,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ) else { return image }
+
+    ctx.setFillColor(spec.background.cgColor)
+    ctx.fill(CGRect(x: 0, y: 0, width: layout.canvasWidth, height: layout.canvasHeight))
+    ctx.interpolationQuality = .high
+    ctx.draw(cg, in: layout.artRect)
+
+    guard let result = ctx.makeImage() else { return image }
+    return NSImage(cgImage: result, size: NSSize(width: result.width, height: result.height))
+}
+
+/// Canvas size and where the artwork goes on it. Pure geometry, kept separate so it is easy to test.
+struct ExportLayout: Equatable {
+    let canvasWidth: Int
+    let canvasHeight: Int
+    let artRect: CGRect
+}
+
+func exportLayout(sourceWidth: Int, sourceHeight: Int, spec: ExportSpec) -> ExportLayout {
+    let srcW = CGFloat(sourceWidth), srcH = CGFloat(sourceHeight)
+    let pad  = CGFloat(max(0, spec.padding))
+
+    let availW = max(1, CGFloat(spec.width) - 2 * pad)
+    let scale: CGFloat
+    if let height = spec.height {
+        let availH = max(1, CGFloat(height) - 2 * pad)
+        scale = min(availW / srcW, availH / srcH)
+    } else {
+        scale = availW / srcW
+    }
+
+    let artW = max(1, (srcW * scale).rounded())
+    let artH = max(1, (srcH * scale).rounded())
+    let canvasW = spec.width
+    let canvasH = spec.height ?? Int(artH + 2 * pad)
+
+    let x = ((CGFloat(canvasW) - artW) / 2).rounded(.down)
+    let y = ((CGFloat(canvasH) - artH) / 2).rounded(.down)
+    return ExportLayout(
+        canvasWidth: canvasW,
+        canvasHeight: canvasH,
+        artRect: CGRect(x: x, y: y, width: artW, height: artH)
+    )
+}

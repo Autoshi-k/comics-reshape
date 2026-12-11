@@ -19,6 +19,11 @@ let package = Package(
             name: "PanelDetectionTests",
             dependencies: ["PanelDetection"],
             path: "Tests/PanelDetectionTests"
+        ),
+        .testTarget(
+            name: "ImageInspectorTests",
+            dependencies: ["ImageInspector"],
+            path: "Tests/ImageInspectorTests"
         )
     ]
 )
