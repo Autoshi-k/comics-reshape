@@ -1,0 +1,397 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		12419F1B380A920368B71998 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5BFCDA5A609D42697C4B2689 /* Assets.xcassets */; };
+		2FECC735CD44EBB91E0DA052 /* PanelDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B7C5A2D58BED82305FBA2D2 /* PanelDetector.swift */; };
+		84B33D0A2ACBDCA05E3A5CA9 /* ImageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DAF5705397FBE18CE0B1AE0 /* ImageModel.swift */; };
+		860E784D5CD7E1A4A2D41C98 /* ImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70D21A65F957EA875655CD9 /* ImageProcessor.swift */; };
+		8F7C5BE2A47D3B3D0E6CDB8C /* PanelDetector+CoreGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE3D04924825022D16BC8E6 /* PanelDetector+CoreGraphics.swift */; };
+		B08AAFA69DFC48D26436F7D1 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A8A3DBA94B2EF7F0CB2A8A /* Extensions.swift */; };
+		B86980436F4A9023ECDE9735 /* ImageInspectorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0783B681AF2C3EE316B379A2 /* ImageInspectorApp.swift */; };
+		B8D7E3965EC56E8D345B3995 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 92D177AB42643183C7FB5779 /* PrivacyInfo.xcprivacy */; };
+		BE06AF4BC09F99E5E6B9B620 /* PlatformPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E7D9D6BEDFC8FFF78E75C8 /* PlatformPreset.swift */; };
+		D8340AB49769AA9F94E93448 /* HeaderFooterStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4269A072AA3926955E9B8501 /* HeaderFooterStore.swift */; };
+		EF98629C3765360EA3D455DF /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8CE69E2D26F9C055AD7CA18 /* ContentView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0783B681AF2C3EE316B379A2 /* ImageInspectorApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ImageInspectorApp.swift; sourceTree = "<group>"; };
+		16E7D9D6BEDFC8FFF78E75C8 /* PlatformPreset.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlatformPreset.swift; sourceTree = "<group>"; };
+		23A8A3DBA94B2EF7F0CB2A8A /* Extensions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		2DAF5705397FBE18CE0B1AE0 /* ImageModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ImageModel.swift; sourceTree = "<group>"; };
+		4269A072AA3926955E9B8501 /* HeaderFooterStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeaderFooterStore.swift; sourceTree = "<group>"; };
+		493EF81F76F39FAD8E3CEADE /* Comics Reshape.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Comics Reshape.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5B7C5A2D58BED82305FBA2D2 /* PanelDetector.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelDetector.swift; sourceTree = "<group>"; };
+		5BFCDA5A609D42697C4B2689 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		92D177AB42643183C7FB5779 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AAE3D04924825022D16BC8E6 /* PanelDetector+CoreGraphics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "PanelDetector+CoreGraphics.swift"; sourceTree = "<group>"; };
+		B70D21A65F957EA875655CD9 /* ImageProcessor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ImageProcessor.swift; sourceTree = "<group>"; };
+		E5BFD9C6962BB6735721C031 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E8CE69E2D26F9C055AD7CA18 /* ContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F6B5A8B5EDFCC436ECD23E8C /* ComicsReshape.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ComicsReshape.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C5C04BF49417675D2B2D78E3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		343ADB5BD1B125220FB31F3A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		75AEECF112C16E3A8C9C2D44 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				5BFCDA5A609D42697C4B2689 /* Assets.xcassets */,
+				92D177AB42643183C7FB5779 /* PrivacyInfo.xcprivacy */,
+				E5BFD9C6962BB6735721C031 /* Info.plist */,
+				F6B5A8B5EDFCC436ECD23E8C /* ComicsReshape.entitlements */,
+			);
+			name = App;
+			sourceTree = "<group>";
+		};
+		A020CA0991B2B0726CFF16CA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				493EF81F76F39FAD8E3CEADE /* Comics Reshape.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A3C229804F8723BE2DCDD8F8 /* PanelDetection */ = {
+			isa = PBXGroup;
+			children = (
+				AAE3D04924825022D16BC8E6 /* PanelDetector+CoreGraphics.swift */,
+				5B7C5A2D58BED82305FBA2D2 /* PanelDetector.swift */,
+			);
+			name = PanelDetection;
+			path = ../Sources/PanelDetection;
+			sourceTree = "<group>";
+		};
+		D64BBD235B9932B9DB958CB2 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				E8CE69E2D26F9C055AD7CA18 /* ContentView.swift */,
+				23A8A3DBA94B2EF7F0CB2A8A /* Extensions.swift */,
+				4269A072AA3926955E9B8501 /* HeaderFooterStore.swift */,
+				0783B681AF2C3EE316B379A2 /* ImageInspectorApp.swift */,
+				2DAF5705397FBE18CE0B1AE0 /* ImageModel.swift */,
+				B70D21A65F957EA875655CD9 /* ImageProcessor.swift */,
+				16E7D9D6BEDFC8FFF78E75C8 /* PlatformPreset.swift */,
+			);
+			name = Sources;
+			path = ../Sources/ImageInspector;
+			sourceTree = "<group>";
+		};
+		DF7B46067725F0917E2C66F9 = {
+			isa = PBXGroup;
+			children = (
+				A020CA0991B2B0726CFF16CA /* Products */,
+				343ADB5BD1B125220FB31F3A /* Frameworks */,
+				75AEECF112C16E3A8C9C2D44 /* App */,
+				D64BBD235B9932B9DB958CB2 /* Sources */,
+				A3C229804F8723BE2DCDD8F8 /* PanelDetection */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2AB2D222B9C48C3FAD8EB841 /* Comics Reshape */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 59F45013C4CFCD242633CD75 /* Build configuration list for PBXNativeTarget "Comics Reshape" */;
+			buildPhases = (
+				67966924ABEDEF507219AB7C /* Sources */,
+				C5C04BF49417675D2B2D78E3 /* Frameworks */,
+				C7280CA8E243818EB7CD0251 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Comics Reshape";
+			productName = "Comics Reshape";
+			productReference = 493EF81F76F39FAD8E3CEADE /* Comics Reshape.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E9C134061C72D9A38A41E19E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					2AB2D222B9C48C3FAD8EB841 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = B946400DBF9CE4941F3BBF15 /* Build configuration list for PBXProject "ComicsReshape" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = DF7B46067725F0917E2C66F9;
+			minimizedProjectReferenceProxies = 0;
+			productRefGroup = A020CA0991B2B0726CFF16CA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2AB2D222B9C48C3FAD8EB841 /* Comics Reshape */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C7280CA8E243818EB7CD0251 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12419F1B380A920368B71998 /* Assets.xcassets in Resources */,
+				B8D7E3965EC56E8D345B3995 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		67966924ABEDEF507219AB7C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF98629C3765360EA3D455DF /* ContentView.swift in Sources */,
+				B08AAFA69DFC48D26436F7D1 /* Extensions.swift in Sources */,
+				D8340AB49769AA9F94E93448 /* HeaderFooterStore.swift in Sources */,
+				B86980436F4A9023ECDE9735 /* ImageInspectorApp.swift in Sources */,
+				84B33D0A2ACBDCA05E3A5CA9 /* ImageModel.swift in Sources */,
+				860E784D5CD7E1A4A2D41C98 /* ImageProcessor.swift in Sources */,
+				BE06AF4BC09F99E5E6B9B620 /* PlatformPreset.swift in Sources */,
+				8F7C5BE2A47D3B3D0E6CDB8C /* PanelDetector+CoreGraphics.swift in Sources */,
+				2FECC735CD44EBB91E0DA052 /* PanelDetector.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		354098C1B8C9ECE5B2B4734A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ComicsReshape.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Comics Reshape";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Comics Reshape. All rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.autoshi.comics-reshape";
+				PRODUCT_MODULE_NAME = ComicsReshape;
+				PRODUCT_NAME = "Comics Reshape";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4E088CDCD37B1D9728080693 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		96F30E3A2BE4BAD8FC89567B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ComicsReshape.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Comics Reshape";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Comics Reshape. All rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.autoshi.comics-reshape";
+				PRODUCT_MODULE_NAME = ComicsReshape;
+				PRODUCT_NAME = "Comics Reshape";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D7A4D0F7620B8460C8B082A2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		59F45013C4CFCD242633CD75 /* Build configuration list for PBXNativeTarget "Comics Reshape" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				354098C1B8C9ECE5B2B4734A /* Release */,
+				96F30E3A2BE4BAD8FC89567B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B946400DBF9CE4941F3BBF15 /* Build configuration list for PBXProject "ComicsReshape" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E088CDCD37B1D9728080693 /* Debug */,
+				D7A4D0F7620B8460C8B082A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E9C134061C72D9A38A41E19E /* Project object */;
+}
