@@ -1,6 +1,10 @@
 import CoreGraphics
 import AppKit
+// The Swift package builds PanelDetection as its own module. The Xcode app project (App/) compiles
+// those files straight into the app, so there is no separate module to import there.
+#if canImport(PanelDetection)
 import PanelDetection
+#endif
 
 public struct ProcessedComic {
     /// All panels stacked vertically, with optional header/footer.
