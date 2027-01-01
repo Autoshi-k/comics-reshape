@@ -35,6 +35,7 @@ Sources/PanelDetection/           # panel detection + reading order library (no 
 Tests/PanelDetectionTests/        # XCTest unit tests for detection and reading order
 Tests/ImageInspectorTests/        # XCTest unit tests for presets and export files (macOS only)
 samples/                          # synthetic sample pages + manifest.json with expected panels
+docs/privacy.md                   # privacy policy (linked from the App Store listing)
 App/ComicsReshape.xcodeproj       # Xcode app project for Mac App Store builds; compiles both Sources/ folders
 App/                              #   icon asset catalog, sandbox entitlements, Info.plist extras, privacy manifest
 scripts/build-app.sh              # builds the shareable (non-App Store) .app bundle and zip into dist/

@@ -3,6 +3,10 @@
 A Mac app that detects the panels on a square comic page and re-lays them out for other platforms
 (a Webtoon strip and Instagram posts).
 
+## Privacy
+
+The app collects no data and works offline. See the [privacy policy](docs/privacy.md).
+
 ## Run and test
 
 ```
