@@ -13,7 +13,7 @@ Comics Reshape is a Mac app that detects the panels on a comic page and lays the
 - **Your comic pages** are opened only when you choose or drag them in. They are processed on your Mac and never uploaded anywhere.
 - **Exported images** are saved only to the folder you pick.
 - **Header and footer images** you set are stored in the app's own folder on your Mac, so they are there the next time you open the app. Removing them in the app deletes them.
-- **Your selected platform** (for example "Webtoon | Instagram square") is remembered in the app's settings on your Mac.
+- **Your selected export option** (for example "Vertical strip + square posts") is remembered in the app's settings on your Mac.
 
 Deleting the app removes its stored header/footer images and settings.
 
