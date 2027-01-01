@@ -363,10 +363,31 @@ struct ContentView: View {
         guard panel.runModal() == .OK, let folder = panel.url else { return }
 
         let ext = format == .png ? "png" : "jpg"
+        var failed: [String] = []
         for file in files {
+            let fileName = "\(file.name).\(ext)"
             let data = format == .png ? file.image.pngData() : file.image.jpegData(compressionQuality: 0.92)
-            try? data?.write(to: folder.appendingPathComponent("\(file.name).\(ext)"))
+            do {
+                guard let data else { throw CocoaError(.fileWriteUnknown) }
+                try data.write(to: folder.appendingPathComponent(fileName))
+            } catch {
+                failed.append(fileName)
+            }
         }
+        if !failed.isEmpty { showSaveFailure(failed, folder: folder) }
+    }
+
+    /// Writes can fail (disk full, a locked folder, or the App Sandbox refusing access), so never fail silently.
+    private func showSaveFailure(_ fileNames: [String], folder: URL) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = fileNames.count == 1
+            ? "Couldn't save \(fileNames[0])"
+            : "Couldn't save \(fileNames.count) files"
+        alert.informativeText = "Comics Reshape couldn't write to \"\(folder.lastPathComponent)\". "
+            + "Check that the disk has space and the folder isn't locked, then try again or choose another folder."
+            + (fileNames.count > 1 ? "\n\nNot saved: " + fileNames.joined(separator: ", ") : "")
+        alert.runModal()
     }
 
     // MARK: - Image loading & processing

@@ -35,10 +35,13 @@ Sources/PanelDetection/           # panel detection + reading order library (no 
 Tests/PanelDetectionTests/        # XCTest unit tests for detection and reading order
 Tests/ImageInspectorTests/        # XCTest unit tests for presets and export files (macOS only)
 samples/                          # synthetic sample pages + manifest.json with expected panels
-scripts/build-app.sh              # builds the shareable .app bundle and zip into dist/
+App/ComicsReshape.xcodeproj       # Xcode app project for Mac App Store builds; compiles both Sources/ folders
+App/                              #   icon asset catalog, sandbox entitlements, Info.plist extras, privacy manifest
+scripts/build-app.sh              # builds the shareable (non-App Store) .app bundle and zip into dist/
 scripts/make-samples.py           # regenerates samples/ (needs Pillow)
 scripts/make-icon.swift           # icon helper used by build-app.sh
 scripts/render-icon.swift         # renders assets/icon.svg to assets/icon.png (1024x1024)
+scripts/make-appiconset.swift     # regenerates App/Assets.xcassets/AppIcon.appiconset from assets/icon.png
 assets/icon.svg                   # editable app icon source; assets/icon.png is rendered from it
 ```
 
@@ -47,7 +50,8 @@ assets/icon.svg                   # editable app icon source; assets/icon.png is
 ```
 # install   Xcode 15+ (or a Swift 5.9+ toolchain) on macOS 14+. No other dependencies.
 # run       swift run ImageInspector          (or open Package.swift in Xcode and Run)
-# build app ./scripts/build-app.sh [version]  (writes dist/Comics Reshape.app and .zip)
+# build app ./scripts/build-app.sh [version] [build]  (friend build: dist/Comics Reshape.app and .zip)
+# store     open App/ComicsReshape.xcodeproj, Product → Archive (see README)
 # test      swift test
 # samples   python3 scripts/make-samples.py   (pip install pillow; rewrites samples/ and manifest.json)
 # lint      none configured yet
@@ -58,6 +62,11 @@ tests are platform-independent; on Linux `swift test` fails building the app tar
 with `swift build --build-tests` (ignore the app errors) and run
 `.build/<triple>/debug/ImageInspectorPackageTests.xctest`. The sample-page tests decode PNGs with
 ImageIO and are skipped off macOS.
+
+If you add, rename or remove a Swift file in `Sources/ImageInspector` or `Sources/PanelDetection`, add it to
+the Xcode project too (it lists files explicitly), or the App Store build breaks. The app's own code imports
+`PanelDetection` behind `#if canImport(PanelDetection)` because in the Xcode project both folders are one module.
+If you start using an API from Apple's required-reason list, declare it in `App/PrivacyInfo.xcprivacy`.
 
 ### Platform presets
 

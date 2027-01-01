@@ -5,7 +5,7 @@ struct ImageInspectorApp: App {
     @StateObject private var store = HeaderFooterStore()
 
     var body: some Scene {
-        WindowGroup("Image Inspector") {
+        WindowGroup("Comics Reshape") {
             ContentView()
                 .environmentObject(store)
         }
