@@ -175,11 +175,11 @@ struct ContentView: View {
 
     private var presetSection: some View {
         HStack(spacing: 10) {
-            Text("Platform")
+            Text("Export")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .frame(width: 60, alignment: .leading)
-            Picker("Platform", selection: $presetID) {
+            Picker("Export", selection: $presetID) {
                 ForEach(PlatformPreset.all) { preset in
                     Text(preset.name).tag(preset.id)
                 }
@@ -334,7 +334,7 @@ struct ContentView: View {
     /// Platform, then one row per file the download will write, with its pixel size.
     private func outputInfoRows() -> [(String, String)] {
         var rows: [(String, String)] = [
-            ("Platform", selectedPreset.name),
+            ("Export", selectedPreset.name),
             ("Files",    "\(exports.count)"),
         ]
         rows += exports.map { ("\($0.name).png", pixelSize($0.image)) }
@@ -349,7 +349,7 @@ struct ContentView: View {
     // MARK: - Download
 
     /// Asks for a folder, then writes exactly the files the selected preset produces:
-    /// "webtoon" for a Webtoon strip, "1", "2", … (reading order) for Instagram single panels, or both.
+    /// "strip" for the vertical strip, "1", "2", … (reading order) for single-panel posts, or both.
     private func saveOutput(as format: SaveFormat) {
         guard !exports.isEmpty else { return }
         let files = exports
