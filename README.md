@@ -22,7 +22,7 @@ There are two ways to build the app:
 The Xcode project compiles the same files as the Swift package (`Sources/ImageInspector` and
 `Sources/PanelDetection`); it does not have its own copy of the code. App Store-only files live in `App/`:
 
-- `Assets.xcassets`: the app icon, made from `assets/icon.png` in the same rounded-square shape as `scripts/make-icon.swift`. If you change the icon, regenerate these PNGs.
+- `Assets.xcassets`: the app icon, made from `assets/icon.png` in the same rounded-square shape as `scripts/make-icon.swift`. If you change the icon, edit `assets/icon.svg`, then run `swift scripts/render-icon.swift` and `swift scripts/make-appiconset.swift` to regenerate `assets/icon.png` and these PNGs.
 - `ComicsReshape.entitlements`: App Sandbox on, plus read/write access to files the user picks. Nothing else.
 - `Info.plist`: only `ITSAppUsesNonExemptEncryption = NO`. Everything else (name, version, category, copyright) is in the target's build settings.
 - `PrivacyInfo.xcprivacy`: privacy manifest. No tracking, no data collected, and the `UserDefaults` reason `CA92.1` (the app remembers the selected platform). If you start using another API from [Apple's required-reason list](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files/describing-use-of-required-reason-api), add it here.

@@ -41,6 +41,7 @@ scripts/build-app.sh              # builds the shareable (non-App Store) .app bu
 scripts/make-samples.py           # regenerates samples/ (needs Pillow)
 scripts/make-icon.swift           # icon helper used by build-app.sh
 scripts/render-icon.swift         # renders assets/icon.svg to assets/icon.png (1024x1024)
+scripts/make-appiconset.swift     # regenerates App/Assets.xcassets/AppIcon.appiconset from assets/icon.png
 assets/icon.svg                   # editable app icon source; assets/icon.png is rendered from it
 ```
 
