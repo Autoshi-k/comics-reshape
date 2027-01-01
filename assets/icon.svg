@@ -1,0 +1,12 @@
+<!-- Comics Reshape app icon: a comic page whose detected panel is highlighted.
+     1024x1024 canvas; the artwork is an 824x824 rounded square centred on it (macOS icon grid).
+     Render to assets/icon.png with: swift scripts/render-icon.swift -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g transform="translate(100 100) scale(8.24)">
+    <rect width="100" height="100" rx="22.5" fill="#FFD23F"/>
+    <rect x="19" y="14" width="62" height="72" rx="3" fill="#FFFFFF"/>
+    <rect x="25.5" y="20.5" width="21" height="59" rx="1.5" fill="#141414"/>
+    <rect x="51.5" y="20.5" width="22.5" height="27" rx="1.5" fill="#FF5A3C"/>
+    <rect x="51.5" y="52.5" width="22.5" height="27" rx="1.5" fill="#141414"/>
+  </g>
+</svg>

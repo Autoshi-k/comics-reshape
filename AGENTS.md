@@ -40,6 +40,8 @@ App/                              #   icon asset catalog, sandbox entitlements, 
 scripts/build-app.sh              # builds the shareable (non-App Store) .app bundle and zip into dist/
 scripts/make-samples.py           # regenerates samples/ (needs Pillow)
 scripts/make-icon.swift           # icon helper used by build-app.sh
+scripts/render-icon.swift         # renders assets/icon.svg to assets/icon.png (1024x1024)
+assets/icon.svg                   # editable app icon source; assets/icon.png is rendered from it
 ```
 
 ### Build, run, test
