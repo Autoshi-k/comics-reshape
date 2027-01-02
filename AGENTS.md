@@ -33,7 +33,8 @@ Sources/PanelDetection/           # panel detection + reading order library (no 
   PanelDetector.swift             #   pure Swift, works on an RGBA buffer; runs on Linux too
   PanelDetector+CoreGraphics.swift  #   CGImage entry point used by the app
 Tests/PanelDetectionTests/        # XCTest unit tests for detection and reading order
-Tests/ImageInspectorTests/        # XCTest unit tests for presets and export files (macOS only)
+Tests/ImageInspectorTests/        # XCTest unit tests for the strip builder, presets and export files (macOS only)
+.github/workflows/tests.yml       # CI: runs swift test on macOS for every PR and push to main
 samples/                          # synthetic sample pages + manifest.json with expected panels
 docs/privacy.md                   # privacy policy (linked from the App Store listing)
 App/ComicsReshape.xcodeproj       # Xcode app project for Mac App Store builds; compiles both Sources/ folders
@@ -53,7 +54,7 @@ assets/icon.svg                   # editable app icon source; assets/icon.png is
 # run       swift run ImageInspector          (or open Package.swift in Xcode and Run)
 # build app ./scripts/build-app.sh [version] [build]  (friend build: dist/Comics Reshape.app and .zip)
 # store     open App/ComicsReshape.xcodeproj, Product → Archive (see README)
-# test      swift test
+# test      swift test   (also runs in CI on every PR; a PR must be green before merge)
 # samples   python3 scripts/make-samples.py   (pip install pillow; rewrites samples/ and manifest.json)
 # lint      none configured yet
 ```

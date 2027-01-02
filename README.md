@@ -1,5 +1,7 @@
 # Comics Reshape
 
+[![Tests](https://github.com/Autoshi-k/comics-reshape/actions/workflows/tests.yml/badge.svg)](https://github.com/Autoshi-k/comics-reshape/actions/workflows/tests.yml)
+
 A Mac app that detects the panels on a square comic page and re-lays them out for other platforms
 (a vertical scroll strip, and square or portrait posts for social media).
 
@@ -13,6 +15,9 @@ The app collects no data and works offline. See the [privacy policy](docs/privac
 swift run ImageInspector     # run from the Swift package
 swift test                   # unit tests
 ```
+
+GitHub Actions runs `swift test` on macOS for every pull request and every push to `main`
+(`.github/workflows/tests.yml`).
 
 ## Builds
 
