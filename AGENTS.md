@@ -71,19 +71,22 @@ If you start using an API from Apple's required-reason list, declare it in `App/
 
 ### Platform presets
 
-Supported platforms (owner decision, Dec 2026): **Webtoon** and **Instagram** (square or portrait) only. Do not add other platforms without a human asking.
+Supported targets (owner decision, Dec 2026): a **vertical scroll strip** (Webtoon-style) and **square or portrait social posts** (Instagram-style) only. Do not add other platforms without a human asking.
 
 Defined as data in `Sources/ImageInspector/PlatformPreset.swift`:
 
 - An `ExportSpec` is one kind of output: `content` (`.strip` = opening panel + panels + closing panel in one tall image, or `.singlePanels` = one image per panel, no opening/closing), canvas `width`, optional `height` (`nil` = follows content), `padding`, `background`, and `fileStem`.
 - A `PlatformPreset` is a picker option: a stable `id`, a `name`, and the list of `ExportSpec`s one download writes.
 
-| Picker option | Files written |
-|---|---|
-| Webtoon \| Instagram square (default) | `webtoon` (800 wide) + `1…N` (1080×1080) |
-| Webtoon \| Instagram portrait | `webtoon` (800 wide) + `1…N` (1080×1350) |
-| Webtoon | `webtoon` only |
-| Instagram square / portrait | `1…N` only |
+| Picker option (Export menu) | Preset id (never change) | Files written |
+|---|---|---|
+| Vertical strip + square posts (default) | `webtoon+instagram-square` | `strip` (800 wide) + `1…N` (1080×1080) |
+| Vertical strip + portrait posts | `webtoon+instagram-portrait` | `strip` (800 wide) + `1…N` (1080×1350) |
+| Vertical strip | `webtoon` | `strip` only |
+| Square posts (1:1) / Portrait posts (4:5) | `instagram-square` / `instagram-portrait` | `1…N` only |
+
+Names shown in the app are generic on purpose (owner decision, Jan 2027, #19): no "Webtoon" or "Instagram" anywhere
+in the UI or file names, to avoid implying an affiliation. The ids predate that and are kept so remembered choices still work.
 
 `renderExports` turns the full-resolution processor output into those files; `render(_:to:)` scales uniformly to fit the canvas minus padding and letterboxes the rest, so nothing is cropped. To change a size or add a combination, edit the data; do not add a code path.
 

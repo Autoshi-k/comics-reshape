@@ -1,7 +1,7 @@
 # Comics Reshape
 
 A Mac app that detects the panels on a square comic page and re-lays them out for other platforms
-(a Webtoon strip and Instagram posts).
+(a vertical scroll strip, and square or portrait posts for social media).
 
 ## Privacy
 

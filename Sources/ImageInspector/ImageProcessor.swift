@@ -85,11 +85,11 @@ private func scaledToWidth(_ image: NSImage, width: Int) -> CGImage? {
     return ctx.makeImage()
 }
 
-// MARK: - Platform exports
+// MARK: - Exports
 
 /// One file a download writes.
 public struct ExportFile: Sendable {
-    /// File name without extension, e.g. "webtoon" or "3".
+    /// File name without extension, e.g. "strip" or "3".
     public let name: String
     public let image: NSImage
 }
